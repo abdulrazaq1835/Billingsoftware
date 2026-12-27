@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+
+# Environment files (passwords and secrets)
+.env
+.env.*
+!.env.example
+
+# Uploaded files
+uploads
+
+# Build output
+dist
+build
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and system files
+.vscode
+.DS_Store
+Thumbs.db
+
+# One-time scripts
+fixIndex.js
