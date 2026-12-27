@@ -32,14 +32,20 @@ connectDB();
 app.use(helmet());
 
 // CORS: CLIENT_URL can hold several origins separated by commas
+// CLIENT_URL can hold several origins separated by commas
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((s) => s.trim().replace(/\/$/, ""));
 
+// Any Vercel URL of this project (production, branch and preview deployments)
+const vercelPattern = /^https:\/\/frontend-[a-z0-9-]+-abduls-projects-3d0b0d15\.vercel\.app$/;
+
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      if (!origin || allowedOrigins.includes(origin) || vercelPattern.test(origin)) {
+        return cb(null, true);
+      }
       cb(new Error("Not allowed by CORS"));
     },
     credentials: true,
@@ -47,6 +53,8 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
+
+
 
 // Middlewares
 app.use(express.json());
