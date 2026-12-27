@@ -1,4 +1,3 @@
-
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -23,19 +22,29 @@ import reportRoutes from "./routes/reportRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 8000;
 
+// Render runs behind a proxy; required for secure cookies
+app.set("trust proxy", 1);
+
 // Database
 connectDB();
 
 // Security
 app.use(helmet());
 
-// CORS Configuration
+// CORS: CLIENT_URL can hold several origins separated by commas
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((s) => s.trim().replace(/\/$/, ""));
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      cb(new Error("Not allowed by CORS"));
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
@@ -43,15 +52,15 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-// Home Route
+// Home route
 app.get("/", (req, res) => {
   res.send("Billing API running");
 });
 
-// Public Routes
+// Public routes
 app.use("/api/auth", authRoutes);
 
-// Protected Routes
+// Protected routes
 app.use("/api/company", protect, companyRoutes);
 app.use("/api/clients", protect, clientRoutes);
 app.use("/api/templates", protect, templateRoutes);
@@ -60,11 +69,11 @@ app.use("/api/invoices", protect, invoiceRoutes);
 app.use("/api/payments", protect, paymentRoutes);
 app.use("/api/reports", protect, reportRoutes);
 
-// Error Handling
+// Error handling
 app.use(notFound);
 app.use(errorHandler);
 
-// Start Server
+// Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
