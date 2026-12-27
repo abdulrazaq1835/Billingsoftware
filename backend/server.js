@@ -1,3 +1,4 @@
+
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -22,39 +23,36 @@ import reportRoutes from "./routes/reportRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-// Render runs behind a proxy; required for secure cookies
+// Render proxy configuration
 app.set("trust proxy", 1);
 
-// Database
+// Database connection
 connectDB();
+
+// Allowed frontend origins
+const allowedOrigins = [
+  "https://billingsoftware-lilac.vercel.app",
+  "http://localhost:5173",
+];
 
 // Security
 app.use(helmet());
 
-// CORS: CLIENT_URL can hold several origins separated by commas
-// CLIENT_URL can hold several origins separated by commas
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
-  .map((s) => s.trim().replace(/\/$/, ""));
-
-// Any Vercel URL of this project (production, branch and preview deployments)
-const vercelPattern = /^https:\/\/frontend-[a-z0-9-]+-abduls-projects-3d0b0d15\.vercel\.app$/;
-
+// CORS configuration
 app.use(
   cors({
-    origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin) || vercelPattern.test(origin)) {
-        return cb(null, true);
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
       }
-      cb(new Error("Not allowed by CORS"));
+
+      return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
-
-
 
 // Middlewares
 app.use(express.json());
